@@ -78,6 +78,7 @@ jobs:
         ./scripts/feeds install vizos
         ./scripts/feeds install -f sophgo
         ./scripts/feeds install -f uboot-sophgo
+        VIZOS_DIR=../feeds-vizos ../feeds-vizos/scripts/install-overrides.sh
 
         cp ../feeds-vizos/configs/cv180x-config .config
         echo -e "$(nproc) thread compile"

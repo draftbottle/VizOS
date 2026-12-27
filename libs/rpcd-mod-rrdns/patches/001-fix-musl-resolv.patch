@@ -1,8 +1,8 @@
---- a/src/CMakeLists.txt
-+++ b/src/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
 @@ -1,16 +1,19 @@
 -cmake_minimum_required(VERSION 2.6)
-+cmake_minimum_required(VERSION 3.0)  # 升级版本，消除弃用警告
++cmake_minimum_required(VERSION 3.0)
  
  PROJECT(rpcd-mod-rrdns C)
  
@@ -15,11 +15,11 @@
    LINK_DIRECTORIES(/opt/local/lib)
  ENDIF()
  
-+# 查找 resolv 库，找不到时 resolv 会被设为 "resolv-NOTFOUND"
++# find resolv library, if not resolv will be set "resolv-NOTFOUND"
  FIND_LIBRARY(resolv NAMES resolv)
 -IF(resolv STREQUAL "LIBS-NOTFOUND")
 +
-+# 如果没找到(即 resolv 为 false),则清空变量
++# if not find (resolv is false), clean variable resolv to avoid link error
 +IF(NOT resolv)
    SET(resolv "")
  ENDIF()
