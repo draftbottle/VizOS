@@ -32,12 +32,16 @@ aic8800_start() {
 		usleep 500000 2>/dev/null || sleep 1
 		i=$((i + 1))
 	done
+	local wifi_generated=0
 	if [ ! -f /etc/config/wireless ] && [ -d /sys/class/ieee80211/phy0 ] && [ -x /sbin/wifi ]; then
 		/sbin/wifi config
-		# The stock generated config defaults to disabled; enable the radio on
-		# first boot. Later boots preserve whatever the user configured.
-		uci -q set wireless.radio0.disabled=0
-		uci -q commit wireless
+		wifi_generated=1
+	fi
+
+	# First boot defaults to station mode. Later boots keep the mode selected
+	# with "/root/network-init.sh ap" or "/root/network-init.sh sta".
+	if [ "$wifi_generated" = "1" ] && [ -f /root/network-init.sh ]; then
+		/bin/sh /root/network-init.sh sta noreload
 	fi
 }
 
