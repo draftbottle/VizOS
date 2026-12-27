@@ -1,0 +1,15 @@
+#!/bin/sh
+# Helper used only while generating the Sophgo SD image under fakeroot.
+# genimage copies the rootfs tree with "cp -a". Running that copy inside
+# fakeroot makes GNU cp lose the original permission bits (0600/0700).
+# Do the copy without fakeroot, then record the copied tree as root-owned
+# in the fakeroot session so the ext4 backend writes correct ownership.
+/usr/bin/env -i PATH=/usr/bin:/bin /usr/bin/cp "$@" || exit $?
+dest=
+for arg in "$@"; do
+    dest="$arg"
+done
+if [ -n "$dest" ] && [ -e "$dest" ]; then
+    chown -R 0:0 "$dest"
+fi
+exit 0

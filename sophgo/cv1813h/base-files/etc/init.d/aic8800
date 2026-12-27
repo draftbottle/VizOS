@@ -1,0 +1,55 @@
+#!/bin/sh /etc/rc.common
+# Load the AIC8800 SDIO WiFi module on Milk-V DuoS (cv1813h).
+# Derived from the WiFi part of the vendor SDK's /mnt/system/duo-init.sh.
+
+START=15
+
+aic8800_set_gpio() {
+	local gpio="$1" val="$2"
+	local dir="/sys/class/gpio/gpio${gpio}"
+	[ -d "$dir" ] || echo "$gpio" > /sys/class/gpio/export 2>/dev/null
+	[ -d "$dir" ] || return 0
+	echo out > "$dir/direction" 2>/dev/null
+	echo "$val" > "$dir/value" 2>/dev/null
+}
+
+aic8800_start() {
+	# Hardware V1.1 power / BT wake pins, same as vendor duo-init.sh
+	aic8800_set_gpio 465 0
+	aic8800_set_gpio 362 1
+
+	# Modules are built from the in-tree vendor driver and packaged as kmod-aic8800;
+	# firmware is shipped in /mnt/system/firmware/aic8800 by the cv1813h base-files.
+	insmod /lib/modules/$(uname -r)/aic8800_bsp.ko
+	sleep 1
+	insmod /lib/modules/$(uname -r)/aic8800_fdrv.ko
+	sleep 1
+
+	# Wait up to 10s for the wiphy to appear, then generate the default
+	# /etc/config/wireless once if it does not exist yet.
+	local i=0
+	while [ ! -d /sys/class/ieee80211/phy0 ] && [ "$i" -lt 20 ]; do
+		usleep 500000 2>/dev/null || sleep 1
+		i=$((i + 1))
+	done
+	if [ ! -f /etc/config/wireless ] && [ -d /sys/class/ieee80211/phy0 ] && [ -x /sbin/wifi ]; then
+		/sbin/wifi config
+		# The stock generated config defaults to disabled; enable the radio on
+		# first boot. Later boots preserve whatever the user configured.
+		uci -q set wireless.radio0.disabled=0
+		uci -q commit wireless
+	fi
+}
+
+boot() {
+	aic8800_start
+}
+
+start() {
+	aic8800_start
+}
+
+stop() {
+	rmmod aic8800_fdrv 2>/dev/null
+	rmmod aic8800_bsp 2>/dev/null
+}
