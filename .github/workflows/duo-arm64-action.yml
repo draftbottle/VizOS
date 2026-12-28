@@ -1,0 +1,78 @@
+name: Compile DUO ARM64 iStoreOS Image
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - vizos
+    paths:
+      - '.github/workflows/duo-arm64-action.yml'
+      - 'configs/cv1813h-arm64-milkv-duos-config'
+      - 'sophgo/**'
+      - 'libs/**'
+      - 'scripts/**'
+  schedule:
+    - cron: 0 17 * * 5
+
+env:
+  TZ: Asia/Shanghai
+
+jobs:
+  build-arm64:
+    runs-on: ubuntu-22.04
+    name: Compile ARM64 Milk-V DuoS Image
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Prepare build env
+      env:
+        DEBIAN_FRONTEND: noninteractive
+      run: |
+        sudo -E rm -rf /usr/share/dotnet /etc/mysql /etc/php /etc/apt/sources.list.d /usr/local/lib/android
+        sudo -E apt-mark hold grub-efi-amd64-signed
+        sudo -E apt update
+        sudo -E apt -y purge azure-cli* docker* ghc* zulu* llvm* firefox google* dotnet* powershell* openjdk* mysql* php* mongodb* snap*
+        sudo -E apt -y full-upgrade
+        sudo -E apt -y install ack antlr3 aria2 asciidoc autoconf automake autopoint binutils bison build-essential bzip2 ccache cmake cpio curl device-tree-compiler fastjar flex gawk gettext gcc-multilib g++-multilib git gperf haveged help2man intltool libc6-dev-i386 libelf-dev libglib2.0-dev libgmp3-dev libltdl-dev libmpc-dev libmpfr-dev libncurses5-dev libncursesw5-dev libreadline-dev libssl-dev libtool lrzsz mkisofs msmtp nano ninja-build p7zip p7zip-full patch pkgconf python3 python3-pip libpython3-dev qemu-utils rsync rename scons squashfs-tools subversion swig texinfo uglifyjs upx-ucl unzip vim wget xmlto xxd zlib1g-dev
+        sudo -E systemctl daemon-reload
+        sudo -E apt -y autoremove --purge
+        sudo -E apt clean
+        sudo -E timedatectl set-timezone "Asia/Shanghai"
+        df -hT $PWD
+        sudo mkdir -p /OpenWrt_source
+        sudo chown $USER:$GROUPS /OpenWrt_source
+        wget --tries=5 https://mirrors.sdu.edu.cn/ubuntu/ubuntu/pool/universe/g/genimage/genimage_16-2_amd64.deb
+        sudo apt install -y libconfuse2 genext2fs
+        sudo dpkg -i genimage_16-2_amd64.deb
+        rm genimage_16-2_amd64.deb
+
+    - name: Build ARM64 iStoreOS Image
+      working-directory: /OpenWrt_source
+      run: |
+        git clone -b vizos --single-branch "https://github.com/${{ github.repository }}.git" feeds-vizos
+        git clone https://github.com/draftbottle/istoreos --single-branch
+        echo "src-link  vizos  ${PWD}/feeds-vizos" >> istoreos/feeds.conf.default
+        cd istoreos
+        cat feeds.conf.default
+        ./scripts/feeds update vizos
+        ./scripts/feeds install vizos
+        ./scripts/feeds install -f sophgo
+        ./scripts/feeds install -f uboot-sophgo
+        VIZOS_DIR=../feeds-vizos ../feeds-vizos/scripts/install-overrides.sh
+
+        mkdir -p ../toolchains
+        wget -q --tries=5 https://downloads.openwrt.org/releases/23.05.5/targets/armsr/armv8/openwrt-toolchain-23.05.5-armsr-armv8_gcc-12.3.0_musl.Linux-x86_64.tar.xz -O /tmp/arm64-toolchain.tar.xz
+        echo "917bc1d5f86edb58b4044826f5de68983e7f6f7c81dbbe2c73066e4c90db14e9  /tmp/arm64-toolchain.tar.xz" | sha256sum -c -
+        tar -xJf /tmp/arm64-toolchain.tar.xz -C ../toolchains --strip-components=1
+
+        cp ../feeds-vizos/configs/cv1813h-arm64-milkv-duos-config .config
+        echo -e "$(nproc) thread compile"
+        make -j$(nproc) || make -j1 V=s
+
+    - name: Upload ARM64 Milk-V DuoS Image
+      uses: actions/upload-artifact@v4
+      with:
+        name: milkv-duos-arm64-image
+        path: /OpenWrt_source/istoreos/bin/targets/sophgo/cv1813h_arm64/
