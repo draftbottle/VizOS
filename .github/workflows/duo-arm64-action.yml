@@ -32,32 +32,33 @@ jobs:
       run: |
         sudo -E rm -rf /usr/share/dotnet /etc/mysql /etc/php /etc/apt/sources.list.d /usr/local/lib/android
         sudo -E apt-mark hold grub-efi-amd64-signed
-        sudo -E apt update
-        sudo -E apt -y purge azure-cli* docker* ghc* zulu* llvm* firefox google* dotnet* powershell* openjdk* mysql* php* mongodb* snap*
-        sudo -E apt -y full-upgrade
-        sudo -E apt -y install ack antlr3 aria2 asciidoc autoconf automake autopoint binutils bison build-essential bzip2 ccache cmake cpio curl device-tree-compiler fastjar flex gawk gettext gcc-multilib g++-multilib git gperf haveged help2man intltool libc6-dev-i386 libelf-dev libglib2.0-dev libgmp3-dev libltdl-dev libmpc-dev libmpfr-dev libncurses5-dev libncursesw5-dev libreadline-dev libssl-dev libtool lrzsz mkisofs msmtp nano ninja-build p7zip p7zip-full patch pkgconf python3 python3-pip libpython3-dev qemu-utils rsync rename scons squashfs-tools subversion swig texinfo uglifyjs upx-ucl unzip vim wget xmlto xxd zlib1g-dev
+        sudo -E apt-get update
+        sudo -E apt-get -y purge azure-cli* docker* ghc* zulu* llvm* firefox google* dotnet* powershell* openjdk* mysql* php* mongodb* snap*
+        sudo -E apt-get -y full-upgrade
+        sudo -E apt-get -y install ack antlr3 aria2 asciidoc autoconf automake autopoint binutils bison build-essential bzip2 ccache cmake cpio curl device-tree-compiler fastjar flex gawk gettext gcc-multilib g++-multilib git gperf haveged help2man intltool libc6-dev-i386 libelf-dev libglib2.0-dev libgmp3-dev libltdl-dev libmpc-dev libmpfr-dev libncurses5-dev libncursesw5-dev libreadline-dev libssl-dev libtool lrzsz mkisofs msmtp nano ninja-build p7zip p7zip-full patch pkgconf python3 python3-pip libpython3-dev qemu-utils rsync rename scons squashfs-tools subversion swig texinfo uglifyjs upx-ucl unzip vim wget xmlto xxd zlib1g-dev
         sudo -E systemctl daemon-reload
-        sudo -E apt -y autoremove --purge
-        sudo -E apt clean
+        sudo -E apt-get -y autoremove --purge
+        sudo -E apt-get clean
         sudo -E timedatectl set-timezone "Asia/Shanghai"
         df -hT $PWD
         sudo mkdir -p /OpenWrt_source
         sudo chown $USER:$GROUPS /OpenWrt_source
-        wget --tries=5 https://mirrors.sdu.edu.cn/ubuntu/ubuntu/pool/universe/g/genimage/genimage_16-2_amd64.deb
-        sudo apt install -y libconfuse2 genext2fs
-        sudo dpkg -i genimage_16-2_amd64.deb
-        rm genimage_16-2_amd64.deb
+        wget --tries=5 "https://ppa.launchpadcontent.net/savoury1/virtualisation/ubuntu/pool/main/g/genimage/genimage_16-2~22.04.sav0_amd64.deb"
+        sudo apt-get install -y libconfuse2 genext2fs dosfstools mtools e2fsprogs
+        sudo dpkg -i "genimage_16-2~22.04.sav0_amd64.deb"
+        rm -f "genimage_16-2~22.04.sav0_amd64.deb"
 
     - name: Build ARM64 iStoreOS Image
       working-directory: /OpenWrt_source
       run: |
         git clone -b vizos --single-branch "https://github.com/${{ github.repository }}.git" feeds-vizos
         git clone https://github.com/draftbottle/istoreos --single-branch
+        sed -i '/^src-git vizos[[:space:]]/d' istoreos/feeds.conf.default
         echo "src-link  vizos  ${PWD}/feeds-vizos" >> istoreos/feeds.conf.default
         cd istoreos
         cat feeds.conf.default
-        ./scripts/feeds update vizos
-        ./scripts/feeds install vizos
+        ./scripts/feeds update -a
+        ./scripts/feeds install -a
         ./scripts/feeds install -f sophgo
         ./scripts/feeds install -f uboot-sophgo
         VIZOS_DIR=../feeds-vizos ../feeds-vizos/scripts/install-overrides.sh
