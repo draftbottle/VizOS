@@ -2897,6 +2897,7 @@ CONFIG_PACKAGE_nftables-json=y
 # Web Servers/Proxies
 #
 # CONFIG_PACKAGE_uhttpd is not set
+# CONFIG_PACKAGE_uhttpd-mod-ubus is not set
 # end of Web Servers/Proxies
 
 #
@@ -3173,3 +3174,12 @@ CONFIG_STRACE_NONE=y
 # CONFIG_PACKAGE_uuidgen is not set
 # CONFIG_PACKAGE_whereis is not set
 # end of Utilities
+
+#
+# LuCI (Nginx web server)
+#
+# CONFIG_PACKAGE_luci is not set
+# CONFIG_PACKAGE_luci-light is not set
+CONFIG_PACKAGE_luci-nginx=y
+CONFIG_PACKAGE_rpcd-mod-rrdns=y
+CONFIG_PACKAGE_luci-theme-bootstrap=y
