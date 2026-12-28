@@ -1,0 +1,3 @@
+ARM64 Duo S firmware used for first SD bring-up.
+
+fip.bin: prebuilt FIP (BL2 + ARM ATF BL31 + U-Boot) from duo-buildroot-sdk-v2 ARM64 Duo S SD build (sg2000_milkv_duos_glibc_arm64_sd).

@@ -4,12 +4,11 @@
 #
 include $(TOPDIR)/rules.mk
 
-ARCH:=riscv64
 BOARD:=sophgo
-BOARDNAME:=Sophgo U-based RISC-V
+BOARDNAME:=Sophgo CV18xx
 FEATURES:=ext4
 KERNELNAME:=Image
-SUBTARGETS:=cv180x cv181x cv1813h
+SUBTARGETS:=cv180x cv181x cv1813h cv1813h_arm64
 
 KERNEL_PATCHVER:=5.15
 

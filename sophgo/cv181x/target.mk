@@ -4,6 +4,7 @@
 
 SUBTARGET:=cv181x
 BOARDNAME:=cv181x based boards
+ARCH:=riscv64
 DTSDIR:=cvitek
 
 DEVICE_PACKAGES := u-boot-milkvduo256m

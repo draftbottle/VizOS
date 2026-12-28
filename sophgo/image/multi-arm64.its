@@ -1,0 +1,33 @@
+/dts-v1/;
+/ {
+	description = "CVITEK ARM64 iStoreOS";
+	images {
+		kernel-1 {
+			data = /incbin/("${images_dir}/Image.lzma");
+			type = "kernel";
+			arch = "arm64";
+			os = "linux";
+			compression = "lzma";
+			load = <0x0 0x80108000>;
+			entry = <0x0 0x80108000>;
+			hash-2 {
+				algo = "crc32";
+			};
+		};
+		fdt-1 {
+			data = /incbin/("${images_dir}/${dts_name}");
+			type = "flat_dt";
+			arch = "arm64";
+			compression = "none";
+			hash-1 {
+				algo = "sha256";
+			};
+		};
+	};
+	configurations {
+		config-sg2000_milkv_duos_glibc_arm64_sd {
+			kernel = "kernel-1";
+			fdt = "fdt-1";
+		};
+	};
+};

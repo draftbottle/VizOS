@@ -4,6 +4,7 @@
 
 SUBTARGET:=cv1813h
 BOARDNAME:=cv1813h based boards
+ARCH:=riscv64
 DTSDIR:=cvitek
 
 DEVICE_PACKAGES := u-boot-milkvduos
